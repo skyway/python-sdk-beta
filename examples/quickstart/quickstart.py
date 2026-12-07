@@ -19,7 +19,8 @@ import uuid
 
 import jwt
 
-from aiortc.mediastreams import MediaStreamTrack, MediaStreamError
+from aiortc.contrib.media import MediaPlayer
+from aiortc.mediastreams import MediaStreamError, MediaStreamTrack
 
 from skyway.room import (
     LocalRoomMember,
@@ -27,7 +28,9 @@ from skyway.room import (
     StreamPublishedEvent,
     Publication,
     ContentType,
+    LocalAudioStream,
     LocalDataStream,
+    LocalVideoStream,
     RemoteMediaStream,
 )
 
@@ -90,6 +93,7 @@ async def main(room_name: str) -> None:
     receive_tasks: list[asyncio.Task[None]] = []
     context: SkyWayContext | None = None
     member: LocalRoomMember | None = None
+    players: list[MediaPlayer] = []
     try:
         token = _generate_auth_token()
 
@@ -98,6 +102,18 @@ async def main(room_name: str) -> None:
 
         room = await context.find_or_create_room(room_name)
         member = await room.join()
+
+        # FFmpeg のテストソースで生成した音声・映像を publish します。
+        # マイクやカメラ、動画ファイルを送信する場合は、MediaPlayer に渡す入力を変更します。
+        video_player = MediaPlayer("testsrc2=size=640x480:rate=30", format="lavfi")
+        audio_player = MediaPlayer(
+            "sine=frequency=440:beep_factor=4:sample_rate=48000", format="lavfi"
+        )
+        players.extend((video_player, audio_player))
+        if video_player.video is None or audio_player.audio is None:
+            raise RuntimeError("テスト用の音声・映像を生成できませんでした")
+        await member.publish(LocalVideoStream(video_player.video))
+        await member.publish(LocalAudioStream(audio_player.audio))
 
         stream = LocalDataStream()
         await member.publish(stream)
@@ -143,6 +159,11 @@ async def main(room_name: str) -> None:
                 print(f"Room からの退出に失敗しました: {e}")
         if context is not None:
             await context.dispose()
+        for player in players:
+            if player.video is not None:
+                player.video.stop()
+            if player.audio is not None:
+                player.audio.stop()
 
 
 def parse_args() -> argparse.Namespace:

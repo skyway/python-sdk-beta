@@ -1,6 +1,6 @@
 # SkyWay Python SDK
 
-SkyWay Python SDK は、Python で作成されたアプリケーションから SkyWay を利用するための SDK です。本 SDK を利用することで、Python のアプリケーションでリアルタイムに映像・音声データを受信し、任意のデータ送信を行うことができます。
+SkyWay Python SDK は、Python で作成されたアプリケーションから SkyWay を利用するための SDK です。本 SDK を利用することで、Python のアプリケーションでリアルタイムに映像・音声データを受信し、映像・音声や任意のデータの送信を行うことができます。
 
 > 💡 **NOTE**
 >
