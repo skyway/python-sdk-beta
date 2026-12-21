@@ -27,10 +27,10 @@ from skyway.room import (
     SkyWayContext,
     StreamPublishedEvent,
     Publication,
-    ContentType,
     LocalAudioStream,
     LocalDataStream,
     LocalVideoStream,
+    RemoteDataStream,
     RemoteMediaStream,
 )
 
@@ -119,17 +119,24 @@ async def main(room_name: str) -> None:
         await member.publish(stream)
 
         def should_subscribe(pub: Publication) -> bool:
-            return (
-                pub.content_type in (ContentType.AUDIO, ContentType.VIDEO)
-                and pub.publisher_id != member.id
-            )
+            return pub.publisher_id != member.id
 
         async def _subscribe(publication_id: str) -> None:
             subscription = await member.subscribe(publication_id)
-            if not isinstance(subscription.stream, RemoteMediaStream):
+            remote_stream = subscription.stream
+            if isinstance(remote_stream, RemoteDataStream):
+                # 受信したデータは "data" イベントのリスナーで受け取れます
+                stream_id = remote_stream.id
+
+                @remote_stream.on("data")
+                def on_data(data: object) -> None:
+                    print(f"[data] Received {data!r} from stream {stream_id}")
+
                 return
-            # 受信した映像・音声データには subscription.stream.track を通じてアクセスできます
-            await _receive_frames(subscription.stream.track)
+            if not isinstance(remote_stream, RemoteMediaStream):
+                return
+            # 受信した映像・音声データには remote_stream.track を通じてアクセスできます
+            await _receive_frames(remote_stream.track)
 
         @room.on("stream_published")
         def on_stream_published(event: StreamPublishedEvent) -> None:
