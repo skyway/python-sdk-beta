@@ -1,6 +1,6 @@
 # SkyWay Python SDK
 
-SkyWay Python SDK は、Python で作成されたアプリケーションから SkyWay を利用するための SDK です。本 SDK を利用することで、Python のアプリケーションでリアルタイムに映像・音声データを受信し、映像・音声や任意のデータの送信を行うことができます。
+SkyWay Python SDK は、Python で作成されたアプリケーションから SkyWay を利用するための SDK です。本 SDK を利用することで、Python のアプリケーションでリアルタイムに映像・音声や任意のデータの送受信を行うことができます。
 
 > 💡 **NOTE**
 >
@@ -32,15 +32,23 @@ pip コマンドを用いて、PyPI からインストールできます。
 pip install skyway-room
 ```
 
+[Pipecat](https://www.pipecat.ai/) と連携する場合は、`pipecat` を指定してインストールします。
+
+```bash
+pip install "skyway-room[pipecat]"
+```
+
 ## ドキュメント
 
 - [Python SDK β版 APIリファレンス](https://python-sdk.api-reference.skyway.ntt.com/room/)
+- [Python SDK β版 APIリファレンス（Pipecat 連携）](https://python-sdk.api-reference.skyway.ntt.com/pipecat/)
 - [ユーザーガイド](https://skyway.ntt.com/ja/docs/user-guide/python-sdk/)
 
 ## サンプルコード
 
-- [P2PRoomでの映像と音声の受信、データの送信を行うサンプルコード](https://github.com/skyway/python-sdk/tree/main/examples/quickstart)
+- [Roomでの映像・音声・データの送受信を行うサンプルコード](https://github.com/skyway/python-sdk-beta/tree/main/examples/quickstart)
+- [Pipecat と連携して音声で対話する bot のサンプルコード](https://github.com/skyway/python-sdk-beta/tree/main/examples/pipecat)
 
 ## ライセンス
 
-- [MIT License](https://github.com/skyway/python-sdk/tree/main/LICENSE)
+- [MIT License](https://github.com/skyway/python-sdk-beta/tree/main/LICENSE)
